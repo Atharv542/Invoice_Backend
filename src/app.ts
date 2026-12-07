@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
@@ -17,6 +18,17 @@ const checkId = (id: unknown): string => {
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
+});
+
+// Every route below needs the access key when API_KEY is set.
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+app.use('/api', (req, _res, next) => {
+  const key = process.env.API_KEY;
+  if (key && !timingSafeEqual(digest(req.get('x-api-key') ?? ''), digest(key))) {
+    throw new HttpError(401, 'Wrong or missing access key');
+  }
+  next();
 });
 
 app.get('/api/company', async (_req, res) => {
