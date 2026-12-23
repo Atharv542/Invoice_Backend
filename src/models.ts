@@ -26,6 +26,16 @@ const invoiceSchema = new Schema(
     number: { type: String, required: true, unique: true },
     issueDate: requiredText,
     dueDate: text,
+      details: {
+      carModel: text,
+      vehicleNo: text,
+      kmsDriven: text,
+      jobCardNo: text,
+      serviceType: text,
+      insuranceCo: text,
+      insuranceType: text,
+      paymentMethod: text,
+    },
     // Copy of the company profile at creation time, so old invoices never change.
     company: new Schema(companyFields, { _id: false }),
     customer: {

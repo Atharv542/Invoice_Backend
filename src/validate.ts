@@ -83,6 +83,18 @@ export function parseInvoice(input: unknown) {
   const taxAmount = round2(((subtotal - discount) * taxRate) / 100);
   const total = round2(subtotal - discount + taxAmount);
 
+    const d = asObject(b.details);
+  const details = {
+    carModel: str(d.carModel, 80),
+    vehicleNo: str(d.vehicleNo, 30),
+    kmsDriven: str(d.kmsDriven, 20),
+    jobCardNo: str(d.jobCardNo, 40),
+    serviceType: str(d.serviceType, 80),
+    insuranceCo: str(d.insuranceCo, 120),
+    insuranceType: str(d.insuranceType, 80),
+    paymentMethod: str(d.paymentMethod, 60),
+  };
+
   return {
     issueDate: date(b.issueDate, 'Invoice date'),
     dueDate: str(b.dueDate) ? date(b.dueDate, 'Due date') : '',
@@ -94,5 +106,7 @@ export function parseInvoice(input: unknown) {
     taxAmount,
     total,
     notes: str(b.notes, 1000),
+    number: str(b.number, 30),
+    details,
   };
 }

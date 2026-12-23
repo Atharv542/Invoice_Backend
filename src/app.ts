@@ -58,20 +58,32 @@ app.post('/api/invoices', async (req, res) => {
   const company = await Company.findOne().lean();
   if (!company) throw new HttpError(400, 'Save your company details before creating an invoice');
 
-  const counter = await Counter.findOneAndUpdate(
-    { _id: 'invoice' },
-    { $inc: { seq: 1 } },
-    { upsert: true, returnDocument: 'after' },
-  );
-  const number = `INV-${String(counter!.seq).padStart(4, '0')}`;
-  const { name, phone, email, address, taxId, paymentDetails, currency } = company;
+  // Old app versions send no number, so generate a free one for them.
+  let number = data.number;
+  while (!number) {
+    const counter = await Counter.findOneAndUpdate(
+      { _id: 'invoice' },
+      { $inc: { seq: 1 } },
+      { upsert: true, returnDocument: 'after' },
+    );
+    const next = `INV-${String(counter!.seq).padStart(4, '0')}`;
+    if (!(await Invoice.exists({ number: next }))) number = next;
+  }
 
-  const invoice = await Invoice.create({
-    ...data,
-    number,
-    company: { name, phone, email, address, taxId, paymentDetails, currency },
-  });
-  res.status(201).json(invoice);
+  const { name, phone, email, address, taxId, paymentDetails, currency } = company;
+  try {
+    const invoice = await Invoice.create({
+      ...data,
+      number,
+      company: { name, phone, email, address, taxId, paymentDetails, currency },
+    });
+    res.status(201).json(invoice);
+  } catch (error) {
+    if ((error as { code?: number }).code === 11000) {
+      throw new HttpError(409, `Invoice No ${number} already exists`);
+    }
+    throw error;
+  }
 });
 
 app.patch('/api/invoices/:id/status', async (req, res) => {
