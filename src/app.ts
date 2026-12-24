@@ -70,12 +70,12 @@ app.post('/api/invoices', async (req, res) => {
     if (!(await Invoice.exists({ number: next }))) number = next;
   }
 
-  const { name, phone, email, address, taxId, paymentDetails, currency } = company;
+  const { name, phone, email, address, taxId, pan, paymentDetails, currency } = company;
   try {
     const invoice = await Invoice.create({
       ...data,
       number,
-      company: { name, phone, email, address, taxId, paymentDetails, currency },
+      company: { name, phone, email, address, taxId, pan, paymentDetails, currency },
     });
     res.status(201).json(invoice);
   } catch (error) {

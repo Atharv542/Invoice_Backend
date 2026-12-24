@@ -39,6 +39,7 @@ export function parseCompany(input: unknown) {
     email: str(b.email, 120),
     address: str(b.address),
     taxId: str(b.taxId, 60),
+    pan: str(b.pan, 20),
     paymentDetails: str(b.paymentDetails),
     currency: str(b.currency, 5) || '₹',
   };
@@ -83,7 +84,7 @@ export function parseInvoice(input: unknown) {
   const taxAmount = round2(((subtotal - discount) * taxRate) / 100);
   const total = round2(subtotal - discount + taxAmount);
 
-    const d = asObject(b.details);
+  const d = asObject(b.details);
   const details = {
     carModel: str(d.carModel, 80),
     vehicleNo: str(d.vehicleNo, 30),
@@ -96,6 +97,8 @@ export function parseInvoice(input: unknown) {
   };
 
   return {
+    number: str(b.number, 30),
+    details,
     issueDate: date(b.issueDate, 'Invoice date'),
     dueDate: str(b.dueDate) ? date(b.dueDate, 'Due date') : '',
     customer,
@@ -106,7 +109,5 @@ export function parseInvoice(input: unknown) {
     taxAmount,
     total,
     notes: str(b.notes, 1000),
-    number: str(b.number, 30),
-    details,
   };
 }

@@ -10,6 +10,7 @@ const companyFields = {
   email: text,
   address: text,
   taxId: text,
+  pan: text,
   paymentDetails: text,
   currency: { type: String, trim: true, default: '₹' },
 };
@@ -26,7 +27,7 @@ const invoiceSchema = new Schema(
     number: { type: String, required: true, unique: true },
     issueDate: requiredText,
     dueDate: text,
-      details: {
+    details: {
       carModel: text,
       vehicleNo: text,
       kmsDriven: text,
